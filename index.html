@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학생 사례 읽기 · 데이터 이면</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+  :root{--bg:#EEF1F5;--card:#fff;--ink:#26303B;--muted:#6B7784;--line:#E1E6EC;--brand:#0F7B52;--brand-d:#0B5F3F;--brand-soft:#E7F4EE;--amber:#D98A1F;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);font-family:'Noto Sans KR',sans-serif;color:var(--ink);line-height:1.55;}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 18px 80px;}
+  .top{text-align:center;margin-bottom:22px;}
+  .label{display:inline-block;font-size:13px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:5px 14px;border-radius:999px;}
+  h1{font-size:30px;font-weight:900;margin:14px 0 6px;}
+  .sub{color:var(--muted);font-size:15px;}
+  .meta{margin-top:10px;font-size:13px;color:var(--muted);}
+  .credit{margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:500;}
+  .savebadge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--brand);margin-left:8px;}
+  .savebadge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand);}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:16px;box-shadow:0 4px 14px rgba(30,50,80,.05);}
+  .sechd{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}
+  .num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .secttl{font-size:19px;font-weight:800;margin:0;}
+  .secsub{font-size:13px;color:var(--muted);margin:2px 0 0;}
+  label.f{display:block;font-size:14px;font-weight:700;margin:12px 0 6px;}
+  input[type=text],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;font-family:inherit;font-size:14.5px;color:var(--ink);background:#fff;}
+  textarea{resize:vertical;min-height:64px;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .loadbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+  .btn{border:none;border-radius:11px;padding:11px 18px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+  .btn.primary{background:var(--brand);color:#fff;}.btn.primary:hover{background:var(--brand-d);}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink);}.btn.ghost:hover{border-color:var(--brand);color:var(--brand);}
+  .datacard{background:var(--brand-soft);border:1px solid #CDE7DB;border-radius:13px;padding:14px 16px;margin-top:10px;font-size:13.5px;display:none;}
+  .datacard.show{display:block;}
+  .datacard h4{margin:0 0 8px;font-size:15px;color:var(--brand-d);}
+  .datacard .row{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px;}
+  .datacard .row span{white-space:nowrap;}
+  .datacard .obs{margin:2px 0;padding-left:14px;position:relative;}
+  .datacard .obs::before{content:"·";position:absolute;left:3px;color:var(--brand);}
+  .datacard .say{margin-top:8px;padding:8px 12px;background:#fff;border-radius:9px;font-style:italic;color:#4A5560;}
+  /* 풀이 과정 */
+  .solvettl{font-size:13px;font-weight:800;color:var(--brand-d);margin:4px 0 8px;}
+  .solve{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .scol{background:#fff;border:1px solid #D8E2DB;border-radius:11px;padding:11px 13px;text-align:center;min-width:104px;}
+  .scol .cap{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;}
+  .calc{font-family:'Courier New',monospace;font-size:16px;line-height:1.3;letter-spacing:1px;display:inline-block;text-align:right;min-width:72px;}
+  .calc .cl{white-space:nowrap;}
+  .calc .bar{border-top:2px solid #333;margin:3px 0;}
+  .calc .ans{font-weight:900;}
+  .calc .ans.ok{color:var(--brand);}
+  .calc .ans.err{color:#C0392B;}
+  .scol .etag{font-size:10.5px;margin-top:7px;padding:2px 9px;border-radius:6px;display:inline-block;font-weight:700;}
+  .etag.ok{background:var(--brand-soft);color:var(--brand-d);}
+  .etag.err{background:#FBECEC;color:#C0392B;}
+  .scol .note{font-size:10px;color:var(--muted);margin-top:6px;font-family:'Courier New',monospace;}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px;}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;}
+  .chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-d);}
+  .oneline{background:#FBF7EC;border:1px solid #EFE3C6;}
+  .actionbar{position:sticky;bottom:0;background:rgba(238,241,245,.92);backdrop-filter:blur(6px);padding:14px 0;margin-top:6px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);}
+  .modal{position:fixed;inset:0;background:rgba(20,30,45,.55);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto;z-index:50;}
+  .modal.show{display:flex;}
+  .sheet{background:#fff;border-radius:16px;max-width:760px;width:100%;overflow:hidden;}
+  .sheethd{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);}
+  .sheethd h3{margin:0;font-size:17px;}.sheetbtns{display:flex;gap:8px;}
+  #printArea{padding:26px 30px;}
+  .pv-top{border-bottom:2px solid var(--brand);padding-bottom:12px;margin-bottom:16px;}
+  .pv-top .pl{font-size:12px;color:var(--brand);font-weight:700;}
+  .pv-top h2{margin:4px 0 0;font-size:22px;}
+  .pv-meta{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .pv-block{margin-bottom:13px;}.pv-block .k{font-size:13px;font-weight:800;color:var(--brand-d);margin-bottom:3px;}
+  .pv-block .v{font-size:14px;white-space:pre-wrap;}
+  .pv-oneline{background:#FBF7EC;border:1px solid #EFE3C6;border-radius:10px;padding:12px 14px;font-weight:700;}
+  @media print{body *{visibility:hidden;}#printArea,#printArea *{visibility:visible;}#printArea{position:absolute;left:0;top:0;width:100%;padding:0;}.sheethd{display:none;}}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="label">2026 인공지능 활용 선도교사 양성연수 · 12과정</span>
+    <h1>학생 사례 읽기</h1>
+    <div class="sub">데이터 이면의 학생을 함께 읽고, 근거 있는 해석을 남깁니다</div>
+    <div class="meta">평가 결과 기반 교수·학습 환류(초등) · 2차시<span class="savebadge">자동 저장됨</span></div>
+    <div class="credit">교사 박동철 제작</div>
+  </div>
+
+  <div class="card">
+    <div class="sechd"><div class="num">★</div><div><p class="secttl">우리 모둠이 읽을 학생</p><p class="secsub">학생 사례를 고르면 학습 데이터와 풀이 과정이 채워집니다 (직접 입력도 가능)</p></div></div>
+    <div class="loadbar">
+      <select id="studentSel" onchange="loadStudent()">
+        <option value="">— 학생 사례 선택 —</option>
+        <option value="0">① 김민준 · 재도전형</option>
+        <option value="1">② 이서준 · 속도형</option>
+        <option value="2">③ 박지우 · 신중·저참여형</option>
+        <option value="3">④ 최서연 · 협력형</option>
+        <option value="4">⑤ 정도윤 · 질문형</option>
+        <option value="5">⑥ 한예린 · 사회정서형</option>
+      </select>
+    </div>
+    <div class="grid2">
+      <div><label class="f">학생 이름 / 유형</label><input type="text" id="sName" placeholder="예: 김민준 · 재도전형"></div>
+      <div><label class="f">문제 / 단원</label><input type="text" id="sItem" placeholder="예: 725 − 387 (세 자리 수 뺄셈)"></div>
+    </div>
+    <div class="datacard" id="dataCard"></div>
+  </div>
+
+  <div class="card">
+    <div class="sechd"><div class="num" style="background:#8894A2">i</div><div><p class="secttl">기본 정보</p></div></div>
+    <div class="grid2">
+      <div><label class="f">모둠</label><input type="text" id="team" placeholder="예: 3모둠"></div>
+      <div><label class="f">작성자</label><input type="text" id="writer" placeholder="이름"></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="sechd"><div class="num">1</div><div><p class="secttl">무엇을 이해하고 있나요?</p><p class="secsub">이 학생이 이미 도달한 이해·강점</p></div></div>
+    <textarea id="q1" placeholder="데이터·풀이 과정·관찰에서 드러난 이해 수준과 강점을 적어 주세요."></textarea></div>
+  <div class="card"><div class="sechd"><div class="num">2</div><div><p class="secttl">어떤 어려움·오개념이 보이나요?</p><p class="secsub">결과가 아니라 '원인'을 짚기</p></div></div>
+    <textarea id="q2" placeholder="풀이 과정에서 어디서 막혔는지, 왜 그런 오답·오개념이 나왔는지 원인을 추론해 주세요."></textarea></div>
+  <div class="card"><div class="sechd"><div class="num">3</div><div><p class="secttl">어떤 태도·정서·참여 모습이 보이나요?</p><p class="secsub">숫자 뒤의 사회정서적 신호</p></div></div>
+    <textarea id="q3" placeholder="끈기·자신감·협력·질문·참여 등 태도와 정서의 단서를 적어 주세요."></textarea></div>
+  <div class="card"><div class="sechd"><div class="num">4</div><div><p class="secttl">어떤 지원이 필요할까요?</p><p class="secsub">다음 배움을 위한 교육적 처방</p></div></div>
+    <textarea id="q4" placeholder="이 학생의 성장을 위해 교사가 무엇을, 어떻게 지원하면 좋을지 적어 주세요."></textarea></div>
+
+  <div class="card"><div class="sechd"><div class="num" style="background:#8894A2">✓</div><div><p class="secttl">해석의 근거</p><p class="secsub">무엇을 근거로 그렇게 읽었나요? (해당 항목 선택)</p></div></div>
+    <div class="chips" id="chips">
+      <span class="chip" data-v="학습 데이터">학습 데이터</span>
+      <span class="chip" data-v="풀이 과정">풀이 과정</span>
+      <span class="chip" data-v="교사 관찰 기록">교사 관찰 기록</span>
+      <span class="chip" data-v="학생 발언">학생 발언</span>
+      <span class="chip" data-v="AI 분석 내용">AI 분석 내용</span>
+    </div></div>
+
+  <div class="card oneline"><div class="sechd"><div class="num" style="background:var(--amber)">＂</div><div><p class="secttl">우리 모둠의 한 줄 판단</p><p class="secsub">정답보다 중요한 것은 근거 있는 해석입니다</p></div></div>
+    <input type="text" id="oneLine" placeholder="이 학생을 한 문장으로 읽는다면?"></div>
+
+  <div class="actionbar">
+    <button class="btn ghost" onclick="fillExample()">예시 채우기</button>
+    <button class="btn ghost" onclick="resetAll()">초기화</button>
+    <button class="btn primary" onclick="openPreview()">미리보기 · 저장</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="sheethd"><h3>학생 사례 읽기 · 결과</h3>
+      <div class="sheetbtns">
+        <button class="btn ghost" onclick="savePNG()">이미지(PNG) 저장</button>
+        <button class="btn ghost" onclick="window.print()">인쇄 · PDF</button>
+        <button class="btn primary" onclick="closePreview()">닫기</button>
+      </div>
+    </div>
+    <div id="printArea"></div>
+  </div>
+</div>
+
+<script>
+const KEY="f3_case_v1";
+const STUDENTS=[
+ {name:"김민준 · 재도전형",item:"725 − 387 (세 자리 수 뺄셈)",prob:{a:"725",op:"−",b:"387"},ans:"338",
+  steps:[{ans:"448",cap:"처음 풀이",tag:"받아내림 오류"},{ans:"348",cap:"다시 시도",tag:"십의 자리 오류"},{ans:"338",cap:"친구 설명 후",tag:"정답"}],
+  data:["정답률 58%","응답 82초","재도전 7회","힌트 4회","무응답 2%","활동참여 93%"],
+  obs:["쉬는 시간에도 틀린 문제를 다시 확인함","끝까지 포기하지 않음","친구에게 질문하며 이해하려 노력","정답보다 이해하는 것을 중요하게 여김"],
+  say:"처음에는 잘 몰랐는데 다시 해보니 조금 알 것 같아요."},
+ {name:"이서준 · 속도형",item:"842 + 157 (세 자리 수 덧셈)",prob:{a:"842",op:"+",b:"157"},ans:"999",
+  steps:[{ans:"989",cap:"처음 풀이",tag:"1차 시도"},{ans:"989",cap:"확인 없이 제출",tag:"미검토"},{ans:"999",cap:"피드백 후",tag:"정답"}],
+  data:["정답률 86%","응답 18초","재도전 1회","힌트 0회","무응답 1%","활동참여 82%"],
+  obs:["문제를 빠르게 읽고 바로 답을 작성함","쉽다고 생각되면 확인을 건너뜀","어려운 문제에서는 멈추는 모습","활동이 빨리 끝나면 딴짓하기도 함"],
+  say:"이거 쉬워요! 금방 풀었어요."},
+ {name:"박지우 · 신중·저참여형",item:"725 − 387 (세 자리 수 뺄셈)",prob:{a:"725",op:"−",b:"387"},ans:"338",
+  steps:[{ans:"438",cap:"처음 시도",tag:"계산 실수"},{ans:"348",cap:"힌트 후",tag:"받아내림 오류"},{ans:"338",cap:"설명 후",tag:"정답"}],
+  data:["정답률 47%","응답 96초","무응답 32%","힌트 2회","활동참여 28%","협력 기여 21%"],
+  obs:["수업 중 조용히 앉아 있는 시간이 많음","질문을 받으면 작은 목소리로 짧게 대답","먼저 말하지 않지만 친구 의견을 잘 들음","개별 설명을 해주면 천천히 이해하고 잘 따라옴"],
+  say:"잘 모르겠어요... 다른 친구들 말 듣고 나면 조금 이해돼요."},
+ {name:"최서연 · 협력형",item:"725 − 387 (세 자리 수 뺄셈)",prob:{a:"725",op:"−",b:"387"},ans:"338",
+  steps:[{ans:"348",cap:"개인 풀이",tag:"받아내림 오류"},{ans:"348",cap:"모둠에서 설명",tag:"재확인"},{ans:"338",cap:"함께 수정",tag:"정답"}],
+  data:["정답률 71%","응답 62초","재도전 2회","힌트 1회","무응답 3%","활동참여 89%","협력 기여 94%"],
+  obs:["모둠에서 친구 의견을 잘 들어줌","친구가 어려워하면 먼저 다가가 도와줌","자기 생각을 정리해 친구에게 쉽게 설명","칭찬·격려로 모둠 분위기를 긍정적으로 만듦"],
+  say:"우리 같이 해보자! 네 생각도 좋네."},
+ {name:"정도윤 · 질문형",item:"725 − 387 (세 자리 수 뺄셈)",prob:{a:"725",op:"−",b:"387"},ans:"338",
+  steps:[{ans:"348",cap:"처음 풀이",tag:"받아내림 오류"},{ans:"338",cap:"다른 방법",tag:"가르기 전략",note:"725-300=425\n425-80=345\n345-7=338"},{ans:"338",cap:"원리 확인",tag:"정답"}],
+  data:["정답률 74%","응답 101초","질문 5.6회","힌트 1회","무응답 4%","활동참여 81%"],
+  obs:["수업 중 손을 들고 질문하는 경우가 많음","'왜 그렇게 되나요?' 질문을 자주 함","다양한 방법으로 풀 수 있는지 궁금해함","어려운 문제도 끝까지 원리를 이해하려 함"],
+  say:"왜 받아내림을 해야 하는 거예요? 다른 방법으로 풀면 어떻게 되나요?"},
+ {name:"한예린 · 사회정서형",item:"725 − 387 (세 자리 수 뺄셈)",prob:{a:"725",op:"−",b:"387"},ans:"338",
+  steps:[{ans:"338",cap:"혼자 풀이",tag:"정답"},{ans:"338",cap:"친구 확인",tag:"재확인"},{ans:"338",cap:"함께 확인",tag:"정답"}],
+  data:["정답률 68%","응답 67초","재도전 3회","힌트 1회","무응답 1%","활동참여 88%","사회·정서 상"],
+  obs:["친구가 어려워하면 먼저 다가가 도움을 줌","'네 생각도 좋은 것 같아'라고 말해줌","모둠 갈등이 생기면 중간에서 조율","실수한 친구를 위로하고 다시 해보자고 응원"],
+  say:"괜찮아, 다시 하면 돼! 나도 처음엔 틀렸어."}
+];
+let picks=new Set(), gData="", gObs="", gSteps="", gSay="";
+const el=id=>document.getElementById(id);
+const spread=s=>String(s).split('').join(' ');
+
+function calcBlock(p,ans,ok){
+ return "<div class='calc'>"+
+  "<div class='cl'>"+spread(p.a)+"</div>"+
+  "<div class='cl'>"+p.op+" "+spread(p.b)+"</div>"+
+  "<div class='bar'></div>"+
+  "<div class='cl ans "+(ok?'ok':'err')+"'>"+spread(ans)+"</div></div>";
+}
+function loadStudent(){
+ const i=el("studentSel").value; if(i==="")return;
+ const s=STUDENTS[+i];
+ el("sName").value=s.name; el("sItem").value=s.item;
+ const solve="<div class='solvettl'>풀이 과정 ("+s.prob.a+" "+s.prob.op+" "+s.prob.b+" = "+s.ans+")</div><div class='solve'>"+
+  s.steps.map(st=>{const ok=st.ans===s.ans;
+   return "<div class='scol'><div class='cap'>"+st.cap+"</div>"+calcBlock(s.prob,st.ans,ok)+
+    (st.note?"<div class='note'>"+st.note.replace(/\n/g,"<br>")+"</div>":"")+
+    "<div class='etag "+(ok?'ok':'err')+"'>"+st.tag+"</div></div>";}).join("")+"</div>";
+ const dc=el("dataCard");
+ dc.innerHTML="<h4>학습 데이터 · 풀이 · 관찰</h4>"+
+  "<div class='row'>"+s.data.map(d=>"<span>"+d+"</span>").join("")+"</div>"+
+  solve+
+  s.obs.map(o=>"<div class='obs'>"+o+"</div>").join("")+
+  "<div class='say'>“"+s.say+"”</div>";
+ dc.classList.add("show");
+ gData=s.data.join(" · "); gObs=s.obs.join(" / ");
+ gSteps=s.steps.map(st=>st.ans+"("+st.tag+")").join("  →  "); gSay=s.say;
+ save();
+}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+ const v=c.dataset.v; if(picks.has(v)){picks.delete(v);c.classList.remove('on');}else{picks.add(v);c.classList.add('on');} save();
+});
+const FIELDS=["sName","sItem","team","writer","q1","q2","q3","q4","oneLine"];
+FIELDS.forEach(f=>el(f).addEventListener('input',save));
+function save(){
+ const o={}; FIELDS.forEach(f=>o[f]=el(f).value);
+ o.picks=[...picks]; o.dataHTML=el("dataCard").innerHTML; o.dataShow=el("dataCard").classList.contains("show");
+ o.gData=gData;o.gObs=gObs;o.gSteps=gSteps;o.gSay=gSay;
+ localStorage.setItem(KEY,JSON.stringify(o));
+}
+function restore(){
+ const r=localStorage.getItem(KEY); if(!r)return; try{const o=JSON.parse(r);
+  FIELDS.forEach(f=>{if(o[f]!=null)el(f).value=o[f];});
+  if(o.dataHTML){el("dataCard").innerHTML=o.dataHTML; if(o.dataShow)el("dataCard").classList.add("show");}
+  gData=o.gData||"";gObs=o.gObs||"";gSteps=o.gSteps||"";gSay=o.gSay||"";
+  (o.picks||[]).forEach(v=>{picks.add(v);document.querySelectorAll('.chip').forEach(c=>{if(c.dataset.v===v)c.classList.add('on');});});
+ }catch(e){}
+}
+function fillExample(){
+ el("studentSel").value="0"; loadStudent();
+ el("team").value="3모둠"; el("writer").value="김○○";
+ el("q1").value="세 자리 수의 자릿값 개념은 이해하고 있고, 정답보다 '이해'를 중시하는 태도가 뚜렷하다. 스스로 오류를 찾아 수정하려 한다.";
+ el("q2").value="받아내림이 연속되는 자리에서 십의 자리 처리를 반복적으로 혼동한다(448→348). 절차를 외웠다기보다 원리를 아직 내면화하지 못한 것으로 보인다.";
+ el("q3").value="재도전 7회·쉬는 시간 재확인 등 끈기가 매우 강하다. 친구에게 질문하며 배우려는 개방적 태도도 강점이다.";
+ el("q4").value="받아내림 과정을 말로 설명하게 하는 '자기 설명' 전략을 제공하고, 성공 경험을 자주 확인해 끈기를 강화한다.";
+ el("oneLine").value="정답률은 낮지만, 스스로 이해에 도달하려는 끈기가 가장 큰 자산인 학생.";
+ ["학습 데이터","풀이 과정","교사 관찰 기록","학생 발언"].forEach(v=>{picks.add(v);document.querySelectorAll('.chip').forEach(c=>{if(c.dataset.v===v)c.classList.add('on');});});
+ save();
+}
+function resetAll(){ if(!confirm("모든 입력을 지울까요?"))return; localStorage.removeItem(KEY); location.reload(); }
+function openPreview(){
+ const g=id=>el(id).value||"—";
+ el("printArea").innerHTML=
+  "<div class='pv-top'><div class='pl'>2026 인공지능 활용 선도교사 양성연수 · 12과정 · 2차시</div>"+
+  "<h2>학생 사례 읽기 · "+g('sName')+"</h2>"+
+  "<div class='pv-meta'>"+g('team')+" · 작성자 "+g('writer')+" · "+g('sItem')+"</div></div>"+
+  (gData?"<div class='pv-block'><div class='k'>학습 데이터</div><div class='v'>"+gData+"</div></div>":"")+
+  (gSteps?"<div class='pv-block'><div class='k'>풀이 과정</div><div class='v'>"+gSteps+"</div></div>":"")+
+  (gObs?"<div class='pv-block'><div class='k'>관찰 기록</div><div class='v'>"+gObs+"</div></div>":"")+
+  (gSay?"<div class='pv-block'><div class='k'>학생 발언</div><div class='v'>“"+gSay+"”</div></div>":"")+
+  "<div class='pv-block'><div class='k'>1. 이해하고 있는 것</div><div class='v'>"+g('q1')+"</div></div>"+
+  "<div class='pv-block'><div class='k'>2. 어려움·오개념</div><div class='v'>"+g('q2')+"</div></div>"+
+  "<div class='pv-block'><div class='k'>3. 태도·정서·참여</div><div class='v'>"+g('q3')+"</div></div>"+
+  "<div class='pv-block'><div class='k'>4. 필요한 지원</div><div class='v'>"+g('q4')+"</div></div>"+
+  "<div class='pv-block'><div class='k'>해석의 근거</div><div class='v'>"+([...picks].join(", ")||"—")+"</div></div>"+
+  "<div class='pv-oneline'>“ "+g('oneLine')+" ”</div>";
+ el("modal").classList.add("show");
+}
+function closePreview(){el("modal").classList.remove("show");}
+function savePNG(){
+ html2canvas(el("printArea"),{scale:2,backgroundColor:"#fff"}).then(cv=>{
+  const a=document.createElement("a"); a.download=(el("sName").value||"학생사례읽기")+".png"; a.href=cv.toDataURL("image/png"); a.click();
+ });
+}
+restore();
+</script>
+</body>
+</html>
